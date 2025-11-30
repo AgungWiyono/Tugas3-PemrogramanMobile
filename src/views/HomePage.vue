@@ -14,62 +14,89 @@
       </ion-header>
 
       <div id="container">
-        <ul>
-          <li v-for="item in records" :key="item.symbol">
-            {{item.symbol}} {{item.name}} {{item.rank}} {{item.price_usd}}
-          </li>
-        </ul>
+        <ion-button color="primary" @click="reloadData()">Reload Data</ion-button>
+        <ion-list>
+          <ion-item v-for="item in records" :key="item.symbol">
+              <div class="data-col">
+                <div class="header-text">Rank </div>
+                <div class="data-text">{{item.rank}}</div>
+              </div>
+              <div class="data-col">
+                <div class="header-text">{{item.name}}</div>
+                <div class="data-text">{{item.symbol}}</div>
+              </div>
+              <div class="data-col-40">
+                <div class="header-text">USD</div>
+                <div class="data-text">{{item.price_usd}}</div>
+              </div>
+          </ion-item>
+        </ion-list>
       </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
-import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
-import {ref} from 'vue';
-import axios from 'axios';
+  import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonButton, IonList } from '@ionic/vue';
+  import {ref} from 'vue';
+  import axios from 'axios';
 
-interface BitCoin{
-  rank: number,
-  symbol: string,
-  name: string,
-  price_usd: number,
-}
+  interface BitCoin{
+    rank: number,
+    symbol: string,
+    name: string,
+    price_usd: number,
+  }
 
-const records  = ref<BitCoin[]>([]);
-records.value = []
+  const records  = ref<BitCoin[]>([]);
+  records.value = []
 
-const getData = async() =>{
-  axios.get("https://api.coinlore.net/api/tickers/")
-    .then((resp) =>{
-      const resultData: BitCoin[] = []
-      console.log(resp)
-      for (const item of resp.data.data.slice(0,10)){
-        resultData.push({
-          rank: item.rank,
-          symbol: item.symbol,
-          name: item.name,
-          price_usd: item.price_usd,
-        })
-      }
+  const getData = async() =>{
+    axios.get("https://api.coinlore.net/api/tickers/")
+      .then((resp) =>{
+        const resultData: BitCoin[] = []
+        for (const item of resp.data.data.slice(0,10)){
+          resultData.push({
+            rank: item.rank,
+            symbol: item.symbol,
+            name: item.name,
+            price_usd: item.price_usd,
+          })
+        }
 
-      records.value = resultData
-    })
-    .catch(() =>{
-      alert("Gagal mengambil data")
-    })
-};
+        records.value = resultData
+      })
+      .catch(() =>{
+        alert("Gagal mengambil data")
+      })
+  };
 
-const reloadData = () =>{
-  console.log("Reloading");
-  getData();
-};
+  const reloadData = () =>{
+    getData();
+  };
 
-reloadData();
-
+  reloadData();
 </script>
 
 <style scoped>
+.header-text{
+  font-size: 10pt;
+}
+
+.data-text{
+  font-size: 16pt;
+}
+
+.data-col{
+  background-color: #fff2cc;
+  flex: 0 0 30%;
+}
+
+.data-col-40{
+  background-color: #fff2cc;
+  flex: 1 0 40%;
+}
+
 #container {
   text-align: center;
   
