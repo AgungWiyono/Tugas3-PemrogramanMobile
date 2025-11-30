@@ -1,0 +1,7 @@
+{
+  "name": "tugas3App",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
