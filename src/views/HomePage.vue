@@ -2,20 +2,23 @@
   <ion-page>
     <ion-header :translucent="true">
       <ion-toolbar>
-        <ion-title>Blank</ion-title>
+        <ion-title>Tugas 3 - Coin Lore</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content :fullscreen="true">
       <ion-header collapse="condense">
         <ion-toolbar>
-          <ion-title size="large">Blank</ion-title>
+          <ion-title size="large">Tugas 3 - Coin Lore</ion-title>
         </ion-toolbar>
       </ion-header>
 
       <div id="container">
-        <strong>Ready to create an app?</strong>
-        <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+        <ul>
+          <li v-for="item in records" :key="item.symbol">
+            {{item.symbol}} {{item.name}} {{item.rank}} {{item.price_usd}}
+          </li>
+        </ul>
       </div>
     </ion-content>
   </ion-page>
@@ -23,6 +26,47 @@
 
 <script setup lang="ts">
 import { IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import {ref} from 'vue';
+import axios from 'axios';
+
+interface BitCoin{
+  rank: number,
+  symbol: string,
+  name: string,
+  price_usd: number,
+}
+
+const records  = ref<BitCoin[]>([]);
+records.value = []
+
+const getData = async() =>{
+  axios.get("https://api.coinlore.net/api/tickers/")
+    .then((resp) =>{
+      const resultData: BitCoin[] = []
+      console.log(resp)
+      for (const item of resp.data.data.slice(0,10)){
+        resultData.push({
+          rank: item.rank,
+          symbol: item.symbol,
+          name: item.name,
+          price_usd: item.price_usd,
+        })
+      }
+
+      records.value = resultData
+    })
+    .catch(() =>{
+      alert("Gagal mengambil data")
+    })
+};
+
+const reloadData = () =>{
+  console.log("Reloading");
+  getData();
+};
+
+reloadData();
+
 </script>
 
 <style scoped>
