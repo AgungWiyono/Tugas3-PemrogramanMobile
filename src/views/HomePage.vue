@@ -101,8 +101,8 @@
   text-align: center;
   
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 10px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
 }
